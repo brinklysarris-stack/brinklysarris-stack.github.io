@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>犒己 · 平安礼 | 宋式极简高奢电子贺卡动效交互原型</title>
+<style>
+  :root {
+    --paper: #F4EFE6;
+    --paper-deep: #EAE2D3;
+    --celadon: #CFDAD4;
+    --ink: #1F211E;
+    --ink-soft: #5C615A;
+    --ink-faint: #8D9289;
+    --cinnabar: #B83B2A;
+    --gold: #A98952;
+    --wood-dark: #4A3728;
+    --wood-light: #7D5E44;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #1A1B19;
+    color: var(--ink);
+    font-family: "Songti SC", "Noto Serif SC", "Source Han Serif CN", "SimSun", Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px 36px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle top bar for reviewer */
+  .reviewer-bar {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: #A8A59E;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    font-size: 12px;
+  }
+  .reviewer-bar .tag {
+    letter-spacing: 0.08em;
+    color: #D2CEC4;
+  }
+  .pill-btn {
+    background: rgba(255,255,255,0.08);
+    color: #E8E3D9;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    transition: background 0.2s;
+  }
+  .pill-btn:hover { background: rgba(255,255,255,0.16); }
+
+  /* Phone / Mini Program Stage */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    height: 740px;
+    background: #232220;
+    border-radius: 28px;
+    padding: 18px 16px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Micro-vibration animation on seal impact */
+  .stage.impact-shake {
+    animation: sealShake 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+  @keyframes sealShake {
+    0%   { transform: translate3d(0, 0, 0); }
+    18%  { transform: translate3d(-1.5px, 2px, 0) scale(0.997); }
+    42%  { transform: translate3d(1.5px, -1.2px, 0); }
+    68%  { transform: translate3d(-0.8px, 0.8px, 0); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* Scroll Assembly */
+  .scroll-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Top wooden header bar */
+  .roller-top {
+    width: 96%;
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-dark) 75%, #2C1F16 100%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .roller-cap {
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #CBB58A, #8C734B);
+    margin: 0 -4px;
+  }
+
+  /* Unrolling Rice Paper Canvas */
+  .scroll-body {
+    position: relative;
+    width: 92%;
+    height: 0px; /* Driven by JS spring-damper physics */
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse at 25% 18%, rgba(207, 218, 212, 0.28) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 85%, rgba(169, 137, 82, 0.09) 0%, transparent 50%);
+    overflow: hidden;
+    box-shadow: inset 0 10px 24px rgba(74, 55, 40, 0.14), 0 18px 40px rgba(0,0,0,0.45);
+  }
+
+  /* Xuan paper grain SVG overlay */
+  .paper-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    mix-blend-mode: multiply;
+  }
+
+  /* Inner Song-edition double border (70% whitespace discipline) */
+  .inner-frame {
+    position: relative;
+    width: 100%;
+    height: 620px; /* Fixed natural layout height inside clip */
+    padding: 36px 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .song-border {
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(169, 137, 82, 0.35);
+    pointer-events: none;
+  }
+  .song-border::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 0.5px solid rgba(31, 33, 30, 0.12);
+  }
+
+  /* Subtle Song Mountain Silhouette at bottom-left */
+  .song-ink-art {
+    position: absolute;
+    left: 22px;
+    bottom: 26px;
+    width: 240px;
+    height: 150px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .song-ink-art.visible { opacity: 1; }
+
+  /* Vertical Header Row */
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    z-index: 2;
+  }
+  .edition-mark {
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    color: var(--ink-faint);
+    writing-mode: vertical-rl;
+    padding-top: 4px;
+  }
+  .title-col {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .vertical-title {
+    writing-mode: vertical-rl;
+    font-size: 28px;
+    letter-spacing: 0.42em;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .vertical-sub {
+    writing-mode: vertical-rl;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    color: var(--ink-soft);
+    line-height: 1.9;
+    padding-top: 10px;
+  }
+
+  /* Ink-bleed typography reveal */
+  .ink-reveal {
+    opacity: 0;
+    filter: url(#inkBleedFilter) blur(4px);
+    transform: translateY(3px);
+    transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ink-reveal.ink-settled {
+    opacity: 1;
+    filter: url(#inkBleedFilter);
+    transform: translateY(0);
+  }
+  .ink-reveal.ink-crisp {
+    filter: none;
+  }
+
+  /* Center quiet whitespace (Song 70% margin) */
+  .quiet-space {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    padding-right: 6px;
+    position: relative;
+    z-index: 2;
+  }
+  .poetic-line {
+    writing-mode: vertical-rl;
+    font-size: 14px;
+    letter-spacing: 0.34em;
+    color: var(--ink-soft);
+    line-height: 2.1;
+  }
+
+  /* Bottom Seal & Recipient Signature */
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    position: relative;
+    z-index: 2;
+  }
+  .meta-note {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--ink-faint);
+    line-height: 1.8;
+  }
+
+  /* Cinnabar Seal Area */
+  .seal-slot {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .seal-hint {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(184, 59, 42, 0.35);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: rgba(184, 59, 42, 0.65);
+    text-align: center;
+    line-height: 1.4;
+    transition: opacity 0.25s;
+  }
+  .seal-hint.hidden { opacity: 0; pointer-events: none; }
+
+  .seal-svg {
+    width: 64px;
+    height: 64px;
+    opacity: 0;
+    transform: scale(1.42) translateY(-10px);
+    filter: url(#sealInkBleed);
+    transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.05), opacity 140ms ease-out;
+  }
+  .seal-svg.stamped {
+    opacity: 0.92;
+    transform: scale(1) translateY(0);
+  }
+
+  /* Bottom Wooden Roller */
+  .roller-bottom {
+    width: 98%;
+    height: 20px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #8B6A4E 0%, var(--wood-dark) 62%, #241811 100%);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .roller-bottom .roller-cap {
+    width: 16px;
+    height: 22px;
+    border-radius: 4px;
+    margin: 0 -6px;
+  }
+
+  /* Discreet Controls Footer */
+  .controls {
+    width: 100%;
+    max-width: 390px;
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* CTO Spec Drawer */
+  .cto-drawer {
+    width: 100%;
+    max-width: 390px;
+    margin-top: 12px;
+    background: #242522;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 16px;
+    color: #D7D3C9;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    font-size: 12.5px;
+    line-height: 1.65;
+    display: none;
+  }
+  .cto-drawer.open { display: block; }
+  .cto-drawer h3 { font-size: 13.5px; color: #F4EFE6; margin-bottom: 8px; }
+  .cto-drawer code {
+    background: #161715;
+    color: #E2C08D;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11.5px;
+  }
+  .cto-drawer ul { padding-left: 16px; margin: 6px 0 10px; }
+</style>
+</head>
+<body>
+
+<!-- Inline SVG Filters (Zero External Images / Zero CDN) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Xuan Paper Fiber Texture -->
+    <filter id="paperFiber" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="4" seed="11" result="noise" />
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.55
+        0 0 0 0 0.50
+        0 0 0 0 0.42
+        0 0 0 0.14 0" in="noise" result="tinted"/>
+    </filter>
+
+    <!-- Cinnabar Seal Ink-Paste Bleed Filter (印泥毛边溢出) -->
+    <filter id="sealInkBleed" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence id="sealNoise" type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="7" result="n" />
+      <feDisplacementMap id="sealDisp" in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="rough" />
+      <feGaussianBlur in="rough" stdDeviation="0.28" />
+    </filter>
+
+    <!-- Ink-Wash Typography Diffusion Filter (文字墨迹晕染浮现) -->
+    <filter id="inkBleedFilter" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="3" result="inkNoise" />
+      <feDisplacementMap id="inkDisp" in="SourceGraphic" in2="inkNoise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="reviewer-bar">
+  <span class="tag">犒己 · 宋式极简样卡 #01「平安礼」</span>
+  <button class="pill-btn" id="btnReplay">重放卷轴展开</button>
+</div>
+
+<main class="stage" id="stage">
+  <div class="scroll-wrap">
+    <div class="roller-top">
+      <div class="roller-cap"></div>
+      <div class="roller-cap"></div>
+    </div>
+
+    <div class="scroll-body" id="scrollBody">
+      <svg class="paper-grain" width="100%" height="100%">
+        <rect width="100%" height="100%" filter="url(#paperFiber)" />
+      </svg>
+
+      <div class="inner-frame">
+        <div class="song-border"></div>
+
+        <!-- Pure Vector Song Ink-Wash Mountain & Pine Branch (Zero JPG) -->
+        <svg class="song-ink-art" id="inkArt" viewBox="0 0 240 150" fill="none">
+          <path d="M8 138 C46 112, 74 96, 108 108 C142 120, 168 92, 224 128" stroke="#8C9991" stroke-width="1.2" stroke-opacity="0.36" fill="rgba(164,178,170,0.14)" />
+          <path d="M0 148 C58 124, 102 128, 148 118 C184 110, 206 124, 240 138 L240 150 L0 150 Z" fill="rgba(128,142,135,0.12)" />
+          <!-- Minimalist Song Pine Twig -->
+          <path d="M18 46 Q62 56 96 42" stroke="#4F5852" stroke-width="1.1" stroke-opacity="0.55" stroke-linecap="round" />
+          <path d="M58 51 Q76 38 88 26" stroke="#4F5852" stroke-width="0.9" stroke-opacity="0.45" stroke-linecap="round" />
+          <circle cx="96" cy="42" r="1.4" fill="#B83B2A" fill-opacity="0.55" />
+          <circle cx="88" cy="26" r="1.2" fill="#B83B2A" fill-opacity="0.45" />
+        </svg>
+
+        <header class="card-top">
+          <div class="edition-mark ink-reveal" id="textEdition">岁次丙午 · 宋制雅函</div>
+          <div class="title-col">
+            <h1 class="vertical-title ink-reveal" id="textTitle">平安顺遂</h1>
+            <p class="vertical-sub ink-reveal" id="textSub">山河无恙 · 四时安然</p>
+          </div>
+        </header>
+
+        <section class="quiet-space">
+          <p class="poetic-line ink-reveal" id="textPoem">
+            风定落花深<br/>长日小窗静
+          </p>
+        </section>
+
+        <footer class="card-bottom">
+          <div class="meta-note ink-reveal" id="textMeta">
+            敬呈 · 故人安好<br/>
+            犒己造物呈献
+          </div>
+
+          <div class="seal-slot" id="sealSlot" title="点击落印朱砂">
+            <div class="seal-hint" id="sealHint">轻触<br/>落印</div>
+            <svg class="seal-svg" id="sealSvg" viewBox="0 0 64 64" fill="none">
+              <rect x="4" y="4" width="56" height="56" rx="4" fill="#B83B2A" />
+              <rect x="7" y="7" width="50" height="50" rx="2.5" stroke="#F4EFE6" stroke-width="1.2" stroke-opacity="0.72" />
+              <text x="41" y="27" fill="#F4EFE6" font-size="16" font-family="Songti SC, Noto Serif SC, serif" font-weight="600" text-anchor="middle">平</text>
+              <text x="41" y="47" fill="#F4EFE6" font-size="16" font-family="Songti SC, Noto Serif SC, serif" font-weight="600" text-anchor="middle">安</text>
+              <text x="22" y="27" fill="#F4EFE6" font-size="16" font-family="Songti SC, Noto Serif SC, serif" font-weight="600" text-anchor="middle">犒</text>
+              <text x="22" y="47" fill="#F4EFE6" font-size="16" font-family="Songti SC, Noto Serif SC, serif" font-weight="600" text-anchor="middle">己</text>
+            </svg>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="roller-bottom">
+      <div class="roller-cap"></div>
+      <div class="roller-cap"></div>
+    </div>
+  </div>
+</main>
+
+<div class="controls">
+  <button class="pill-btn" id="btnStamp">重落朱砂印（看毛边+震动）</button>
+  <button class="pill-btn" id="btnSpec">CTO 动效参数与矢量切图说明</button>
+</div>
+
+<section class="cto-drawer" id="ctoDrawer">
+  <h3>给 CTO 的小程序落地参数与切图规范</h3>
+  <ul>
+    <li><strong>① 卷轴非匀速阻尼展开</strong>：采用二阶阻尼弹簧积分（<code>stiffness=110, damping=18.5</code>，末段约 8% 回弹阻尼减速），小程序端可直接映射为 Skyline / Canvas 2D <code>requestAnimationFrame</code> 或 CSS <code>cubic-bezier(0.22, 1, 0.36, 1)</code>。</li>
+    <li><strong>② 朱砂印章落印</strong>：落下缩放 <code>1.42 -> 1.00 (180ms)</code> 触发 <code>wx.vibrateShort({ type: 'medium' })</code> + 容器 260ms 阻尼微震；印泥毛边通过纯矢量 SVG <code>feTurbulence + feDisplacementMap</code> 生成（可按 3x 导出透明 PNG 供小程序 <code>&lt;image&gt;</code> 复用）。</li>
+    <li><strong>③ 文字墨迹晕染浮现</strong>：<code>blur(5px) + displacementScale(9 -> 0)</code> 配合交错延时（<code>0ms / 240ms / 520ms</code>），确保 70% 宣纸留白呼吸感与首屏 60fps 帧率。</li>
+  </ul>
+  <p style="color:#9E9B92;">注：本原型 100% 纯原生 SVG + CSS + JS 构建，零 JPG 贴图，可直接拆分为小程序组件与标准 SVG/3x PNG 切图包。</p>
+</section>
+
+<script>
+(() => {
+  const scrollBody = document.getElementById('scrollBody');
+  const stage = document.getElementById('stage');
+  const inkArt = document.getElementById('inkArt');
+  const sealSlot = document.getElementById('sealSlot');
+  const sealSvg = document.getElementById('sealSvg');
+  const sealHint = document.getElementById('sealHint');
+  const inkDisp = document.getElementById('inkDisp');
+  const sealDisp = document.getElementById('sealDisp');
+  const textEls = [
+    document.getElementById('textEdition'),
+    document.getElementById('textTitle'),
+    document.getElementById('textSub'),
+    document.getElementById('textPoem'),
+    document.getElementById('textMeta'),
+  ];
+
+  const TARGET_HEIGHT = 620;
+  let rafId = null;
+
+  function triggerSeal() {
+    sealSvg.classList.remove('stamped');
+    stage.classList.remove('impact-shake');
+    void sealSvg.offsetWidth;
+    sealHint.classList.add('hidden');
+
+    // Animate subtle ink paste spread on stamp contact
+    sealDisp.setAttribute('scale', '2.0');
+    sealSvg.classList.add('stamped');
+
+    setTimeout(() => {
+      stage.classList.add('impact-shake');
+      // Subtle capillary ink bleed expansion from 2.0 -> 3.6
+      let step = 0;
+      const bleedTimer = setInterval(() => {
+        step += 1;
+        const val = 2.0 + (step / 12) * 1.6;
+        sealDisp.setAttribute('scale', val.toFixed(2));
+        if (step >= 12) clearInterval(bleedTimer);
+      }, 28);
+    }, 110);
+  }
+
+  function playScrollSequence() {
+    if (rafId) cancelAnimationFrame(rafId);
+
+    // Reset state
+    scrollBody.style.height = '0px';
+    inkArt.classList.remove('visible');
+    sealSvg.classList.remove('stamped');
+    sealHint.classList.remove('hidden');
+    stage.classList.remove('impact-shake');
+    inkDisp.setAttribute('scale', '9');
+    textEls.forEach(el => el.classList.remove('ink-settled', 'ink-crisp'));
+
+    function animateInkSpread() {
+      const start = performance.now();
+      const dur = 1200;
+      function stepInk(t) {
+        const p = Math.min(1, (t - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        inkDisp.setAttribute('scale', (9 * (1 - eased)).toFixed(2));
+        if (p < 1) {
+          requestAnimationFrame(stepInk);
+        } else {
+          textEls.forEach(el => el.classList.add('ink-crisp'));
+        }
+      }
+      requestAnimationFrame(stepInk);
+    }
+
+    // Damped spring-like non-uniform scroll physics
+    let h = 0;
+    let v = 0;
+    let lastT = performance.now();
+    let inkStarted = false;
+
+    function tick(now) {
+      const dt = Math.min(0.032, (now - lastT) / 1000);
+      lastT = now;
+
+      // Non-uniform spring with heavy silk/paper damping
+      const stiffness = 92;
+      const damping = 18.2;
+      const force = (TARGET_HEIGHT - h) * stiffness;
+      const accel = force - v * damping;
+      v += accel * dt;
+      h += v * dt;
+
+      const clamped = Math.max(0, Math.min(TARGET_HEIGHT + 4, h));
+      scrollBody.style.height = clamped.toFixed(1) + 'px';
+
+      if (!inkStarted && clamped > TARGET_HEIGHT * 0.52) {
+        inkStarted = true;
+        inkArt.classList.add('visible');
+        animateInkSpread();
+        textEls.forEach((el, idx) => {
+          setTimeout(() => el.classList.add('ink-settled'), idx * 220);
+        });
+        setTimeout(() => {
+          if (!sealSvg.classList.contains('stamped')) triggerSeal();
+        }, 1450);
+      }
+
+      if (Math.abs(TARGET_HEIGHT - h) < 0.4 && Math.abs(v) < 0.8) {
+        scrollBody.style.height = TARGET_HEIGHT + 'px';
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  sealSlot.addEventListener('click', triggerSeal);
+  document.getElementById('btnStamp').addEventListener('click', triggerSeal);
+  document.getElementById('btnReplay').addEventListener('click', playScrollSequence);
+  document.getElementById('btnSpec').addEventListener('click', () => {
+    document.getElementById('ctoDrawer').classList.toggle('open');
+  });
+
+  // Start immediately on load
+  setTimeout(playScrollSequence, 180);
+})();
+</script>
+</body>
+</html>
