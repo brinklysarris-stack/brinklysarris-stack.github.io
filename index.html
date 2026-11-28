@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DaringOtter Lab · 零依赖前端组件与企业效率工具工坊</title>
+<meta name="description" content="Zero-dependency browser-native tools: Feishu/CSV deduplication & .eml inquiry parser, Weaver e10 OA portal isolated widgets, Shopify English CRO landing templates, Sports UI kit, and Crypto Ops Inspector." />
+<style>
+  :root {
+    --bg: #070d18;
+    --panel: #0f172a;
+    --panel2: #162238;
+    --border: #253657;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at top right, #132242 0%, var(--bg) 52%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+  .hero {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(22, 34, 56, 0.9));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+  h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: -0.02em; color: #f8fafc; }
+  .sub { margin: 0; color: var(--muted); font-size: 15px; max-width: 820px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    background: var(--accent); color: #082f49; border: none; cursor: pointer;
+  }
+  .btn:hover { text-decoration: none; filter: brightness(1.06); }
+  .btn.sec { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  .btn.ok { background: var(--ok); color: #064e3b; }
+  .section-title { font-size: 18px; margin: 28px 0 14px; color: #f8fafc; display: flex; align-items: center; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 17px; color: #f8fafc; }
+  .card p { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--panel2); color: #cbd5e1; border: 1px solid #283b5e; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid #1e293b; }
+  .price { font-weight: 700; color: var(--warn); font-size: 14px; }
+  .checkout {
+    margin-top: 28px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+  }
+  .checkout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 14px; }
+  .box { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .box h3 { margin: 0 0 8px; font-size: 15px; color: #f8fafc; }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+    background: #080f1d; padding: 8px 10px; border-radius: 8px; border: 1px solid #1e293b;
+    word-break: break-all; color: #bae6fd; margin: 8px 0;
+  }
+  footer { margin-top: 32px; text-align: center; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="badge-row">
+      <span class="pill ok">100% 零外部依赖 · 浏览器离线可用</span>
+      <span class="pill">OA 门户隔离 / 飞书数据清洗 / Shopify CRO / Web3 离线工具</span>
+    </div>
+    <h1>DaringOtter Lab · 前端组件与效率微工具工坊</h1>
+    <p class="sub">
+      专注打造<strong>「打开即用、零 CDN 依赖、可直接二次交付」</strong>的轻量级企业前端组件、数据清洗工作台与欧美独立站 CRO 模板。所有在线沙盒均可在浏览器内免费体验；商业源码包与字段定制支持当天交付。
+    </p>
+    <div class="cta-row">
+      <a class="btn" href="#tools">浏览 5 款在线工具</a>
+      <a class="btn ok" href="#checkout">购买商业源码 / 定制微单（¥20 / $3 USDC）</a>
+      <a class="btn sec" href="https://eleduck.com/users/oPhLOKQ" target="_blank" rel="noopener">电鸭接单主页</a>
+      <a class="btn sec" href="https://afdian.com/a/daringotter" target="_blank" rel="noopener">爱发电创作者主页</a>
+    </div>
+  </section>
+
+  <div class="section-title" id="tools">
+    <span>在线交互工具与商业套件（全部免费在线试用）</span>
+  </div>
+
+  <section class="grid">
+    <article class="card">
+      <div>
+        <h2>1. 飞书表格清洗去重 &amp; .eml 询盘提取工作台</h2>
+        <p>无需写 Python、无需折腾扣子/工作流节点！纯浏览器本地清洗多份飞书/Excel CSV、按手机号/邮箱主键合并去重、批量解析原始 .eml 询盘邮件并生成看板与 UTF-8 BOM CSV。</p>
+        <div class="tags">
+          <span class="tag">纯本地离线</span>
+          <span class="tag">.eml 邮件提取</span>
+          <span class="tag">UTF-8 BOM 导出</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="price">源码包 ¥20 / $3 USDC</span>
+        <a class="btn" href="https://brinklysarris-stack.github.io/feishu-csv-ops-workbench/" target="_blank" rel="noopener">打开在线工作台 →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <h2>2. 泛微 e10 / 致远 OA 门户隔离组件 4 合 1</h2>
+        <p>专治 HTML 贴进 OA 门户立刻错位、切页签事件死锁、内网断 CDN 白屏！内置 <code>all:initial</code> 强隔离、IIFE 幂等清理句柄与 4 套内联 SVG 组件（考勤热力图/甘特图/审批流/工作台）。</p>
+        <div class="tags">
+          <span class="tag">AntD 防冲突</span>
+          <span class="tag">SPA 幂等挂载</span>
+          <span class="tag">内联 SVG</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="price">4合1商业包 ¥20 / $3 USDC</span>
+        <a class="btn" href="https://brinklysarris-stack.github.io/e10-portal-demo/" target="_blank" rel="noopener">打开隔离沙盒 →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <h2>3. Shopify 英文高转化 CRO 落地页模板集</h2>
+        <p>面向欧美 DTC 独立站（汽配脚垫/LED 大灯/车载支架/便携储能/人体工学椅），包含 3 秒 Fitment 适配匹配器、无损安装对比、异议消除 FAQ 与 Product Schema 结构化数据。</p>
+        <div class="tags">
+          <span class="tag">Dawn / PageFly</span>
+          <span class="tag">Fitment 交互</span>
+          <span class="tag">母语级 CRO</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="price">多套模板 ¥20 / 定制 ¥50</span>
+        <a class="btn" href="https://brinklysarris-stack.github.io/auto-cro-pages/" target="_blank" rel="noopener">在线预览落地页 →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <h2>4. 体育赛事门户 3 风格 UI 原型与 Design Token</h2>
+        <p>一键切换「极简编辑风 / 职业赛场暗金 / 现代俱乐部」三套高保真主题，支持桌面/移动端视口实时预览、3 页面交互及 CSS Design Token 一键复制。</p>
+        <div class="tags">
+          <span class="tag">3 套视觉风格</span>
+          <span class="tag">Desktop/Mobile</span>
+          <span class="tag">CSS Tokens</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="price">定制交付 ¥30–100</span>
+        <a class="btn" href="https://brinklysarris-stack.github.io/sports-ui-studio/" target="_blank" rel="noopener">在线体验原型 →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <h2>5. Crypto Ops 离线链上解码与校验工具箱</h2>
+        <p>零网络请求、纯浏览器端运行的 EVM EIP-55 校验与 Calldata 解码、Solana Base58 校验、BOLT-11 闪电发票解析、x402 支付头与 Bitcoin UTXO 检查器。</p>
+        <div class="tags">
+          <span class="tag">EIP-55 / Calldata</span>
+          <span class="tag">Solana Base58</span>
+          <span class="tag">BOLT-11 / x402</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="price">免费开源 · MIT</span>
+        <a class="btn" href="https://brinklysarris-stack.github.io/crypto-ops-kit/" target="_blank" rel="noopener">打开离线工具箱 →</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="checkout" id="checkout">
+    <h2 style="margin:0 0 6px;font-size:19px;color:#f8fafc;">商业源码包获取 &amp; 当天定制交付方式</h2>
+    <p style="margin:0;font-size:13.5px;color:var(--muted);">任选以下渠道下单或联系定制（支持按您的实际 CSV 表头、OA 门户字段或独立站品类当天改好交付）：</p>
+    <div class="checkout-grid">
+      <div class="box">
+        <h3>🇨🇳 国内人民币渠道（¥20 起）</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">
+          1. 点击我的 <a href="https://eleduck.com/users/oPhLOKQ" target="_blank" rel="noopener">电鸭主页（观星先生）</a> 查看微信号，直接沟通字段/样式需求，支持微信收款当天交付 ZIP。<br/>
+          2. 或前往 <a href="https://afdian.com/a/daringotter" target="_blank" rel="noopener">爱发电创作者主页</a> 选购现成商业源码包。
+        </p>
+      </div>
+      <div class="box">
+        <h3>🌐 Global Instant Crypto ($3 USDC / 0.02 SOL)</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 6px;">Send $3 USDC (or 0.02 SOL) on Solana Mainnet to:</p>
+        <div class="mono">5SjX65iqeVQAmnoM3wuZfP9rXxrDFnwMNJc8o7ZVNZg1</div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0;">Email TX signature + desired kit name to <a href="mailto:brinklysarris@gmail.com">brinklysarris@gmail.com</a> for full source ZIP delivery.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built &amp; verified by <a href="https://github.com/brinklysarris-stack" target="_blank" rel="noopener">brinklysarris-stack</a> · Zero-dependency browser engineering.
+  </footer>
+</div>
+</body>
+</html>
